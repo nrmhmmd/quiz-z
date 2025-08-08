@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>quiz.z - Interaktiv quiz</title>
+<style>
+  * {
+    margin: 0; padding: 0; box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  body, html {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: #fff;
+    color: #065F46;
+  }
+  /* Navbar */
+  nav.navbar {
+    background-color: #065F46;
+    padding: 16px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  .logo {
+    font-size: 28px;
+    font-weight: 900;
+    color: white;
+    user-select: none;
+  }
+  .about-btn {
+    background-color: #34D399;
+    border: none;
+    color: white;
+    font-weight: 700;
+    padding: 12px 28px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 18px;
+    box-shadow: 0 4px 12px rgba(52, 211, 153, 0.4);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  .about-btn:hover {
+    background-color: white;
+    color: #34D399;
+    box-shadow: 0 4px 14px rgba(52, 211, 153, 0.8);
+  }
+  /* Container */
+  .container {
+    flex-grow: 1;
+    max-width: 720px;
+    margin: 30px auto 0;
+    padding: 0 15px 90px;
+    width: 100%;
+    overflow-y: auto;
+    color: #065F46;
+  }
+  /* Quiz */
+  #quiz-area {
+    background-color: #34D399;
+    padding: 30px 40px;
+    border-radius: 20px;
+    color: white;
+    min-height: 450px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    display: none;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  #quiz-area h2 {
+    text-align: center;
+    font-weight: 800;
+    margin-bottom: 25px;
+    font-size: 24px;
+  }
+  .question {
+    font-weight: 700;
+    font-size: 18px;
+    margin-bottom: 16px;
+  }
+  .answers label {
+    display: block;
+    margin-bottom: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  input[type="radio"] {
+    margin-right: 10px;
+    cursor: pointer;
+  }
+  #submit-btn {
+    margin: 0 auto;
+    padding: 14px 40px;
+    font-size: 20px;
+    font-weight: 800;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    background-color: white;
+    color: #34D399;
+    box-shadow: 0 5px 20px rgba(255,255,255,0.8);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    user-select: none;
+    margin-top: auto;
+  }
+  #submit-btn:hover {
+    background-color: #065F46;
+    color: white;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+  }
+  #result {
+    margin-top: 35px;
+    text-align: center;
+    font-weight: 900;
+    font-size: 22px;
+    background: white;
+    padding: 20px 15px;
+    border-radius: 16px;
+    color: #065F46;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    user-select: none;
+  }
+  /* Footer */
+  footer {
+    position: fixed;
+    bottom: 0; left: 0;
+    width: 100%;
+    background-color: #065F46;
+    display: flex;
+    height: 90px;
+    box-shadow: 0 -3px 15px rgba(0,0,0,0.15);
+    user-select: none;
+    z-index: 100;
+  }
+  footer button {
+    flex-grow: 1;
+    font-size: 28px;
+    font-weight: 900;
+    border: none;
+    cursor: pointer;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 0;
+    outline: none;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+  }
+  footer button.html {
+    background-color: #34D399;
+  }
+  footer button.html.active {
+    background-color: #059669;
+    transform: scale(1.1);
+    box-shadow: 0 0 15px #059669;
+  }
+  footer button.css {
+    background-color: #3B82F6;
+  }
+  footer button.css.active {
+    background-color: #2563EB;
+    transform: scale(1.1);
+    box-shadow: 0 0 15px #2563EB;
+  }
+  footer button.python {
+    background-color: #F97316;
+    color: white;
+  }
+  footer button.python.active {
+    background-color: #C2410C;
+    transform: scale(1.1);
+    box-shadow: 0 0 15px #C2410C;
+  }
+  footer button:hover {
+    filter: brightness(1.1);
+  }
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background-color: rgba(0,0,0,0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 9999;
+  }
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .modal-content {
+    background-color: #34D399;
+    color: white;
+    padding: 32px 40px;
+    border-radius: 16px;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    position: relative;
+  }
+  .modal-content p {
+    font-size: 20px;
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+  .modal-close {
+    background-color: white;
+    color: #34D399;
+    border: none;
+    padding: 10px 24px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(255,255,255,0.7);
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  .modal-close:hover {
+    background-color: #34D399;
+    color: white;
+    box-shadow: 0 6px 16px rgba(52, 211, 153, 0.9);
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">quiz.z</div>
+  <button class="about-btn" id="aboutBtn">Sayt haqida</button>
+</nav>
+
+<div class="container">
+  <div id="quiz-area"></div>
+  <button id="submit-btn" style="display:none;">Natijani ko'rsatish</button>
+  <div id="result"></div>
+</div>
+
+<footer>
+  <button class="html" id="btn-html">HTML</button>
+  <button class="css" id="btn-css">CSS</button>
+  <button class="python" id="btn-python">Python</button>
+</footer>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal-content">
+    <p>Ushbu sayt orqali siz HTML, CSS va Python bilimlaringizni tekshirishingiz mumkin.</p>
+    <button class="modal-close" id="closeBtn">Yopish</button>
+  </div>
+</div>
+
+<script>
+  // Modal funksiyalari
+  const aboutBtn = document.getElementById('aboutBtn');
+  const modal = document.getElementById('modal');
+  const closeBtn = document.getElementById('closeBtn');
+
+  aboutBtn.addEventListener('click', () => modal.classList.add('active'));
+  closeBtn.addEventListener('click', () => modal.classList.remove('active'));
+  modal.addEventListener('click', e => { if(e.target === modal) modal.classList.remove('active'); });
+
+  // Tugmalar va quiz uchun elementlar
+  const btnHtml = document.getElementById('btn-html');
+  const btnCss = document.getElementById('btn-css');
+  const btnPython = document.getElementById('btn-python');
+  const quizArea = document.getElementById('quiz-area');
+  const submitBtn = document.getElementById('submit-btn');
+  const resultArea = document.getElementById('result');
+  const footerButtons = [btnHtml, btnCss, btnPython];
+
+  // Savollar ma'lumotlari (20 ta har bir mavzu)
+  const quizData = {
+    html: [
+      {q:"HTML ning to‘liq nomi nima?", a:["Hyper Text Markup Language", "Home Tool Markup Language", "Hyperlinks and Text Markup Language"], correct:0},
+      {q:"HTML elementlari qanday yoziladi?", a:["<element>", "{element}", "(element)"], correct:0},
+      {q:"HTML faylining kengaytmasi qanday?", a:[".html", ".htm", ".htmls"], correct:0},
+      {q:"HTML sahifasida sarlavha tegi nima?", a:["<title>", "<head>", "<header>"], correct:0},
+      {q:"HTML da rasm qanday qo‘shiladi?", a:["<img>", "<image>", "<src>"], correct:0},
+      {q:"HTML da link qanday ko‘rsatiladi?", a:["<a>", "<link>", "<href>"], correct:0},
+      {q:"HTML da blok elementi qanday ataladi?", a:["div", "span", "p"], correct:0},
+      {q:"HTML da paragraflar qanday yoziladi?", a:["<p>", "<par>", "<pg>"], correct:0},
+      {q:"HTML da ro'yxatni ko'rsatish uchun qaysi teg ishlatiladi?", a:["<ul>", "<list>", "<ol>"], correct:0},
+      {q:"HTML da form yaratish uchun qaysi teg ishlatiladi?", a:["<form>", "<input>", "<field>"], correct:0},
+      {q:"HTML sahifasida meta ma'lumotlar qaysi tegda yoziladi?", a:["<meta>", "<head>", "<info>"], correct:0},
+      {q:"HTML5 da video qo‘shish uchun teg?", a:["<video>", "<media>", "<movie>"], correct:0},
+      {q:"HTML sahifasida matnni qalin qilish uchun qaysi teg ishlatiladi?", a:["<b>", "<strong>", "<bold>"], correct:0},
+      {q:"HTML sahifasida izoh qo‘shish uchun qanday belgilar ishlatiladi?", a:["<!-- comment -->", "// comment", "/* comment */"], correct:0},
+      {q:"HTML da jadval yaratish uchun qaysi teg ishlatiladi?", a:["<table>", "<tab>", "<grid>"], correct:0},
+      {q:"HTML da hyperlink yaratish uchun atribut qaysi?", a:["href", "src", "link"], correct:0},
+      {q:"HTML da rasm o‘lchamini o‘zgartirish uchun qaysi atribut ishlatiladi?", a:["width", "size", "scale"], correct:0},
+      {q:"HTML da sahifa sarlavhasi qaysi tegda bo‘ladi?", a:["<head>", "<title>", "<header>"], correct:1},
+      {q:"HTML da ro'yxat tartibli bo'lishi uchun qaysi teg ishlatiladi?", a:["<ol>", "<ul>", "<li>"], correct:0},
+      {q:"HTML da sahifa asosiy kontenti qaysi teg ichida bo‘ladi?", a:["<body>", "<html>", "<main>"], correct:0}
+    ],
+    css: [
+      {q:"CSS ning to‘liq nomi nima?", a:["Cascading Style Sheets", "Computer Style Sheets", "Creative Style Sheets"], correct:0},
+      {q:"CSS qaysi fayl kengaytmasida yoziladi?", a:[".css", ".style", ".sheet"], correct:0},
+      {q:"CSS da rangni qanday belgilash mumkin?", a:["color", "font-color", "text-color"], correct:0},
+      {q:"CSS da matnni qalin qilish uchun qaysi xususiyat ishlatiladi?", a:["font-weight", "font-style", "text-weight"], correct:0},
+      {q:"CSS da elementga margin berish uchun qaysi xususiyat ishlatiladi?", a:["margin", "padding", "border"], correct:0},
+      {q:"CSS da matnni markazlashtirish uchun qaysi qiymat ishlatiladi?", a:["text-align: center;", "align-text: center;", "text-center;"], correct:0},
+      {q:"CSS da elementning fon rangini belgilash uchun qaysi xususiyat ishlatiladi?", a:["background-color", "background", "color"], correct:0},
+      {q:"CSS da font oilasini belgilash uchun qaysi xususiyat ishlatiladi?", a:["font-family", "font-style", "font-weight"], correct:0},
+      {q:"CSS da hover effekti qanday qo‘llanadi?", a:["selector:hover {}", "selector:focus {}", "selector:hovered {}"], correct:0},
+      {q:"CSS da matn rangini qanday o‘zgartirish mumkin?", a:["color", "font-color", "text-color"], correct:0},
+      {q:"CSS da blok elementining kengligi qanday belgilanadi?", a:["width", "height", "size"], correct:0},
+      {q:"CSS da elementlar orasidagi bo‘shliqni belgilash uchun qaysi xususiyat ishlatiladi?", a:["padding", "margin", "border-spacing"], correct:1},
+      {q:"CSS da qaysi xususiyat elementning chekkasini belgilaydi?", a:["border", "margin", "padding"], correct:0},
+      {q:"CSS da matn o‘lchamini qanday belgilaysiz?", a:["font-size", "text-size", "font-length"], correct:0},
+      {q:"CSS da elementni yashirish uchun qaysi xususiyat ishlatiladi?", a:["display: none;", "visibility: hidden;", "opacity: 0;"], correct:0},
+      {q:"CSS da qatlamni boshqarish uchun qaysi xususiyat ishlatiladi?", a:["z-index", "layer", "stack"], correct:0},
+      {q:"CSS da matn ostiga chiziq chizish uchun qaysi xususiyat ishlatiladi?", a:["text-decoration: underline;", "border-bottom: 1px;", "underline-text;"], correct:0},
+      {q:"CSS da blokni qatorga joylashtirish uchun qaysi xususiyat ishlatiladi?", a:["float", "position", "display"], correct:0},
+      {q:"CSS da font uslubini qanday belgilaysiz?", a:["font-style", "font-weight", "font-family"], correct:0},
+      {q:"CSS da responsive dizayn uchun qaysi usul ishlatiladi?", a:["media queries", "flexbox", "grid"], correct:0}
+    ],
+    python: [
+      {q:"Python dasturlash tilining yaratuvchisi kim?", a:["Guido van Rossum", "Linus Torvalds", "Dennis Ritchie"], correct:0},
+      {q:"Python fayl kengaytmasi qanday?", a:[".py", ".pt", ".pyt"], correct:0},
+      {q:"Python da izoh qo‘yish uchun qaysi belgi ishlatiladi?", a:["#", "//", "/* */"], correct:0},
+      {q:"Python da o‘zgaruvchi yaratish uchun qaysi so‘z ishlatiladi?", a:["Hech qanday so‘z kerak emas", "var", "let"], correct:0},
+      {q:"Python da print funksiyasi nimani bajaradi?", a:["Ekranga chiqaradi", "O‘qiydi", "Hisoblaydi"], correct:0},
+      {q:"Python da sonlarni yig‘ish uchun qaysi operator ishlatiladi?", a:["+", "-", "*"], correct:0},
+      {q:"Python da sikl yaratish uchun qaysi so‘z ishlatiladi?", a:["for", "loop", "whileloop"], correct:0},
+      {q:"Python da ro‘yxat qanday yaratiladi?", a:["[]", "{}", "()"], correct:0},
+      {q:"Python da funksiya qanday aniqlanadi?", a:["def", "function", "fun"], correct:0},
+      {q:"Python da matnli o‘zgaruvchi qanday belgilanadi?", a:["'' yoki \"\"", "``", "//"], correct:0},
+      {q:"Python da shartli operator qaysi?", a:["if", "when", "choose"], correct:0},
+      {q:"Python da lug‘at (dictionary) qanday yoziladi?", a:["{}", "[]", "()"], correct:0},
+      {q:"Python da modulni chaqirish uchun qaysi so‘z ishlatiladi?", a:["import", "include", "require"], correct:0},
+      {q:"Python da ikkita sonni taqqoslash operatori?", a:["==", "=", "!="], correct:0},
+      {q:"Python da siklni to‘xtatish uchun qaysi so‘z ishlatiladi?", a:["break", "stop", "exit"], correct:0},
+      {q:"Python da o‘zgaruvchi nomlari qanday yoziladi?", a:["harflar va pastki chiziq", "raqam bilan boshlanadi", "maxsus belgilar bilan boshlanadi"], correct:0},
+      {q:"Python da list elementlarini qanday qo‘shish mumkin?", a:["append()", "add()", "insert()"], correct:0},
+      {q:"Python da matnni uzunligini aniqlash uchun qaysi funksiya ishlatiladi?", a:["len()", "length()", "size()"], correct:0},
+      {q:"Python da to‘g‘ri ifoda qanday yoziladi?", a:["x == 10", "x = 10", "x === 10"], correct:0},
+      {q:"Python da stringlarni birlashtirish uchun qaysi operator ishlatiladi?", a:["+", "-", "*"], correct:0}
+    ]
+  };
+
+  // Hozirgi savollar va indeks
+  let currentTopic = null;
+  let currentIndex = 0;
+  let correctCount = 0;
+  let userAnswers = [];
+
+  // Tugmalarni faollashtirish
+  function setActiveButton(btn) {
+    footerButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // Savolni ko'rsatish
+  function showQuestion() {
+    const q = quizData[currentTopic][currentIndex];
+    quizArea.innerHTML = `
+      <h2>Savol ${currentIndex + 1} / 20</h2>
+      <div class="question">${q.q}</div>
+      <div class="answers">
+        ${q.a.map((ans,i) => `<label><input type="radio" name="answer" value="${i}"> ${ans}</label>`).join('')}
+      </div>
+    `;
+  }
+
+  // Tugma bosilganda quizni boshlash
+  function startQuiz(topic) {
+    currentTopic = topic;
+    currentIndex = 0;
+    correctCount = 0;
+    userAnswers = [];
+
+    setActiveButton(topic === 'html' ? btnHtml : topic === 'css' ? btnCss : btnPython);
+
+    quizArea.style.display = 'flex';
+    submitBtn.style.display = 'inline-block';
+    resultArea.innerHTML = '';
+    showQuestion();
+  }
+
+  // Natijani hisoblash va chiqarish
+  function showResult() {
+    correctCount = 0;
+    for(let i=0; i<quizData[currentTopic].length; i++){
+      if(userAnswers[i] == quizData[currentTopic][i].correct){
+        correctCount++;
+      }
+    }
+    quizArea.style.display = 'none';
+    submitBtn.style.display = 'none';
+
+    resultArea.innerHTML = `Siz ${correctCount} ta savolga to'g'ri javob berdingiz (20 ta savoldan).<br><br>` +
+      (correctCount > 15 ? "A'lo darajada! 🎉" :
+       correctCount > 10 ? "Yaxshi, lekin biroz yaxshilash kerak." :
+       "Qattiq mashq qilish kerak! 😊");
+
+    // Tugmani faolsizlash
+    footerButtons.forEach(b => b.classList.remove('active'));
+  }
+
+  // Tugma bosilganda javobni saqlash va keyingi savolga o'tish
+  submitBtn.addEventListener('click', () => {
+    const selected = document.querySelector('input[name="answer"]:checked');
+    if(!selected){
+      alert("Iltimos, javobni tanlang!");
+      return;
+    }
+    userAnswers[currentIndex] = parseInt(selected.value);
+
+    currentIndex++;
+    if(currentIndex < 20){
+      showQuestion();
+    } else {
+      showResult();
+    }
+  });
+
+  // Footer tugmalariga event qo'yish
+  btnHtml.addEventListener('click', () => startQuiz('html'));
+  btnCss.addEventListener('click', () => startQuiz('css'));
+  btnPython.addEventListener('click', () => startQuiz('python'));
+</script>
+
+</body>
+</html>
